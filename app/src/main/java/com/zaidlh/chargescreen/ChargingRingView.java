@@ -41,6 +41,7 @@ public class ChargingRingView extends View {
     public static final int STYLE_COUNT = 19;
 
     private int style = STYLE_AURORA;
+    private boolean compact = false;
     private int percent = 88;
     private boolean charging = true;
     private boolean running = false;
@@ -76,6 +77,8 @@ public class ChargingRingView extends View {
     }
 
     public void setStyle(int s) { style = s; invalidate(); }
+    /** Compact = small overlay window: ring fills the view, transparent background. */
+    public void setCompact(boolean b) { compact = b; invalidate(); }
     public void setPercent(int v) { percent = Math.max(0, Math.min(100, v)); invalidate(); }
     public void setCharging(boolean c) { charging = c; invalidate(); }
 
@@ -99,6 +102,11 @@ public class ChargingRingView extends View {
 
     private float dp(float v) { return v * density; }
 
+    private void drawBackground(Canvas c, int color) {
+        if (compact) c.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
+        else c.drawColor(color);
+    }
+
     private float time() { return (SystemClock.uptimeMillis() - startMs) / 1000f; }
 
     @Override protected void onDraw(Canvas canvas) {
@@ -108,7 +116,7 @@ public class ChargingRingView extends View {
         float t = time();
         float cx = w / 2f;
         float cy = h / 2f;
-        float R = Math.min(w, h) * 0.335f;
+        float R = Math.min(w, h) * (compact ? 0.42f : 0.335f);
         switch (style) {
             case STYLE_NEON: drawNeon(canvas, w, h, cx, cy, R, t); break;
             case STYLE_WAVE: drawWave(canvas, w, h, cx, cy, R, t); break;
@@ -134,7 +142,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 1: Aurora (matches the lock-screen screenshots) ----------
     private void drawAurora(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF0B0C12);
+        drawBackground(c, 0xFF0B0C12);
         // faint dot pattern drifting slowly
         p.setShader(null);
         p.setStyle(Paint.Style.FILL);
@@ -199,7 +207,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 2: Neon comets ----------
     private void drawNeon(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF05070D);
+        drawBackground(c, 0xFF05070D);
         // star field
         p.setShader(null);
         p.setStyle(Paint.Style.FILL);
@@ -275,7 +283,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 3: Liquid wave ----------
     private void drawWave(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF071014);
+        drawBackground(c, 0xFF071014);
         float sw = R * 0.09f;
 
         // bubbles rising behind
@@ -349,7 +357,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 4: Pulse dashes ----------
     private void drawPulse(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF0C0709);
+        drawBackground(c, 0xFF0C0709);
         // embers
         p.setShader(null);
         p.setStyle(Paint.Style.FILL);
@@ -481,7 +489,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 5: زجاجة (glass bottle + orbit) ----------
     private void drawBottle(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF04120F);
+        drawBackground(c, 0xFF04120F);
         cy = h / 2f - dp(12);
         float bw = w * 0.34f, bh = h * 0.42f, x = cx - bw / 2f, y = cy - bh / 2f;
         float capW = bw * 0.4f, capH = bh * 0.06f;
@@ -561,7 +569,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 6: مذنب (comet ring) ----------
     private void drawCometRing(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF041008);
+        drawBackground(c, 0xFF041008);
         float sw = R * 0.16f;
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
@@ -597,7 +605,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 7: برق (lightning ring) ----------
     private void drawLightning(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF03140D);
+        drawBackground(c, 0xFF03140D);
         glowDot(c, cx, cy, R * 1.25f, 0xFF00BB33, 60);
         for (int k = 0; k < 3; k++) {
             float base = t * (60f + k * 25f) + k * 130f;
@@ -634,7 +642,7 @@ public class ChargingRingView extends View {
     }
     // ---------- Style 8: مقاطع (segmented battery) ----------
     private void drawSegments(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF04110D);
+        drawBackground(c, 0xFF04110D);
         cy = h / 2f - dp(25);
         float bw = w * 0.42f, bh = h * 0.34f, x = cx - bw / 2f, y = cy - bh / 2f;
         float capW = bw * 0.34f, capH = bh * 0.055f;
@@ -681,7 +689,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 9: عداد (tick gauge) ----------
     private void drawGauge(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF040E0C);
+        drawBackground(c, 0xFF040E0C);
         glowDot(c, cx, cy, R * 1.2f, 0xFF00AAFF, 50);
         int n = 72;
         p.setStyle(Paint.Style.STROKE);
@@ -731,7 +739,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 10: كرة (glass sphere) ----------
     private void drawSphere(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF03110E);
+        drawBackground(c, 0xFF03110E);
         cy = h / 2f - dp(12);
         R = Math.min(w, h) * 0.36f;
         glowDot(c, cx, cy, R * 1.7f, 0xFF00BB88, 80);
@@ -785,7 +793,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 11: مدار (orbiting rings battery) ----------
     private void drawOrbit(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF04110C);
+        drawBackground(c, 0xFF04110C);
         cy = h / 2f - dp(18);
         float bw = w * 0.30f, bh = h * 0.38f, x = cx - bw / 2f, y = cy - bh / 2f;
         float capW = bw * 0.36f, capH = bh * 0.055f;
@@ -835,7 +843,7 @@ public class ChargingRingView extends View {
     }
     // ---------- Style 12: نقاط (dotted ring) ----------
     private void drawDotsRing(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF040D12);
+        drawBackground(c, 0xFF040D12);
         glowDot(c, cx, cy, R * 1.2f, 0xFF0066CC, 60);
         int n = 40;
         p.setStyle(Paint.Style.FILL);
@@ -863,7 +871,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 13: مربع (square wave battery) ----------
     private void drawSquareWave(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF03120D);
+        drawBackground(c, 0xFF03120D);
         cy = h / 2f - dp(18);
         float s = Math.min(w, h) * 0.46f, x = cx - s / 2f, y = cy - s / 2f;
         glowDot(c, cx, cy, s, 0xFF00BB66, 70);
@@ -898,7 +906,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 14: تعبئة (classic fill battery) ----------
     private void drawClassicFill(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF04120C);
+        drawBackground(c, 0xFF04120C);
         cy = h / 2f - dp(18);
         float bw = w * 0.36f, bh = h * 0.36f, x = cx - bw / 2f, y = cy - bh / 2f;
         float capW = bw * 0.36f, capH = bh * 0.05f;
@@ -941,7 +949,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 15: سداسي (hexagon) ----------
     private void drawHexagon(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF03120E);
+        drawBackground(c, 0xFF03120E);
         cy = h / 2f - dp(12);
         R = Math.min(w, h) * 0.36f;
         glowDot(c, cx, cy, R * 1.5f, 0xFF00BB77, 80);
@@ -1000,7 +1008,7 @@ public class ChargingRingView extends View {
     }
     // ---------- Style 16: حلزون (spiral battery) ----------
     private void drawSpiral(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF040B14);
+        drawBackground(c, 0xFF040B14);
         cy = h / 2f - dp(18);
         float bw = w * 0.28f, bh = h * 0.36f, x = cx - bw / 2f, y = cy - bh / 2f;
         float capW = bw * 0.36f, capH = bh * 0.05f;
@@ -1044,7 +1052,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 17: تدرج (gradient ring + wave) ----------
     private void drawGradRing(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF050814);
+        drawBackground(c, 0xFF050814);
         float sw = R * 0.13f;
         p.setStyle(Paint.Style.FILL);
         for (int i = 0; i < 14; i++) {
@@ -1092,7 +1100,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 18: مائل (tilted battery) ----------
     private void drawTiltBatt(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF040D12);
+        drawBackground(c, 0xFF040D12);
         cy = h / 2f - dp(18);
         float bw = w * 0.30f, bh = h * 0.34f;
         glowDot(c, cx, cy, bw * 1.3f, 0xFF00AACC, 70);
@@ -1174,7 +1182,7 @@ public class ChargingRingView extends View {
 
     // ---------- Style 19: هاتف (phone wave) ----------
     private void drawPhoneWave(Canvas c, float w, float h, float cx, float cy, float R, float t) {
-        c.drawColor(0xFF040E14);
+        drawBackground(c, 0xFF040E14);
         cy = h / 2f - dp(18);
         float pw = w * 0.42f, ph2 = h * 0.46f, x = cx - pw / 2f, y = cy - ph2 / 2f;
         glowDot(c, cx, cy + ph2 * 0.3f, pw * 1.1f, 0xFF00AACC, 60);

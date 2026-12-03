@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "notes": "وضع التراكب: الأنيميشن يحل محل أنيميشن الشحن الخاص بالهاتف بدون فتح شاشة جديدة، مع إبقاء الوضع القديم اختيارياً في الإعدادات",
-  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.1/charging-screen-v1.1.apk"
+  "versionCode": 3,
+  "versionName": "1.2",
+  "notes": "وضع التراكب: الأنيميشن يُرسم فوق حلقة الشحن الأصلية مباشرة بخلفية شفافة، بدون فتح شاشة جديدة، ويختفي عند فصل الشاحن. الوضع القديم يبقى اختيارياً في الإعدادات",
+  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.2/charging-screen-v1.2.apk"
 }

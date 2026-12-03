@@ -23,7 +23,10 @@ public class ChargingService extends Service {
         @Override public void onReceive(Context context, Intent intent) {
             String a = intent.getAction();
             if (Intent.ACTION_POWER_CONNECTED.equals(a)) {
-                if (Prefs.overlayMode(context)) OverlayController.show(context);
+                if (Prefs.overlayMode(context)) {
+                    wakeScreen(context);
+                    OverlayController.show(context);
+                }
                 if (Prefs.autoShow(context)) showChargingScreen(context);
                 updateBgNotification(context);
             } else if (Intent.ACTION_POWER_DISCONNECTED.equals(a)) {
@@ -120,6 +123,20 @@ public class ChargingService extends Service {
                 .build();
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         nm.notify(ID_FSI, n);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void wakeScreen(Context context) {
+        if (!Prefs.showOnLock(context)) return;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) context.getSystemService(POWER_SERVICE);
+            android.os.PowerManager.WakeLock wl = pm.newWakeLock(
+                    android.os.PowerManager.SCREEN_BRIGHT_WAKE_LOCK
+                            | android.os.PowerManager.ACQUIRE_CAUSES_WAKEUP
+                            | android.os.PowerManager.ON_AFTER_RELEASE, "chargescreen:wake");
+            wl.acquire(3000);
+            wl.release();
+        } catch (Exception ignored) {}
     }
 
     @Override public IBinder onBind(Intent intent) { return null; }

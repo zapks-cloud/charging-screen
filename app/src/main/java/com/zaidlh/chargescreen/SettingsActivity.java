@@ -37,8 +37,8 @@ public class SettingsActivity extends Activity {
         col.addView(Ui.divider(this));
 
         col.addView(Ui.goldTitle(this, "سلوك الشحن ⚡"));
-        col.addView(makeSwitch("◈", "وضع التراكب - يحل محل أنيميشن النظام",
-                "يعرض النمط المختار فوق أنيميشن الشحن مباشرة بدون فتح شاشة جديدة",
+        col.addView(makeSwitch("◈", "وضع التراكب - فوق حلقة الشحن الأصلية",
+                "يرسم النمط المختار فوق حلقة الشحن الخاصة بالهاتف مباشرة بدون فتح شاشة جديدة",
                 Prefs.overlayMode(this), (b, on) -> {
                     Prefs.setOverlayMode(this, on);
                     if (on && !OverlayController.canDraw(this)) askOverlayPermission();
@@ -54,7 +54,7 @@ public class SettingsActivity extends Activity {
                 Prefs.keepOn(this), (b, on) -> Prefs.setKeepOn(this, on)));
 
         col.addView(Ui.goldTitle(this, "عام ۩"));
-        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.1 - التحقق من وجود تحديث",
+        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.2 - التحقق من وجود تحديث",
                 v -> startActivity(new Intent(this, UpdateActivity.class))));
         col.addView(makeNavRow("ℹ", "الملاحظات",
                 "يمكنك من خلال هذا الخيار تخصيص تجربة الشحن حسب رغبتك", null));

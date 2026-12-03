@@ -5,17 +5,23 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.provider.Settings;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 
 /**
- * Draws the selected charging style in a TYPE_APPLICATION_OVERLAY window,
- * on top of the phone's own charging animation. No activity, no screen
- * switch; touches pass through; removed automatically on unplug.
+ * Primary display method: a TYPE_APPLICATION_OVERLAY window placed exactly over
+ * the phone's native lock-screen charging ring (centered horizontally, ring
+ * center ~49% of screen height, ring diameter ~42% of screen width), with a
+ * fully transparent background outside the ring so the clock, wallpaper and
+ * notifications stay untouched. No activity, touches pass through, removed on
+ * unplug. Drawing above the keyguard is OEM-dependent; the full-screen
+ * showWhenLocked activity mode remains as the reliable fallback.
  */
 public class OverlayController {
     private static View overlayView;
@@ -29,9 +35,25 @@ public class OverlayController {
         final Context c = ctx.getApplicationContext();
         if (overlayView != null || !canDraw(c)) return;
         WindowManager wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+
+        int screenW, screenH;
+        if (Build.VERSION.SDK_INT >= 30) {
+            Rect b = wm.getCurrentWindowMetrics().getBounds();
+            screenW = b.width();
+            screenH = b.height();
+        } else {
+            DisplayMetrics dm = new DisplayMetrics();
+            wm.getDefaultDisplay().getRealMetrics(dm);
+            screenW = dm.widthPixels;
+            screenH = dm.heightPixels;
+        }
+        // window is a square around the ring: ring diameter 42% of width + glow margin
+        final int D = (int) (screenW * 0.56f);
+
         final ChargingRingView ring = new ChargingRingView(c);
         ring.setStyle(Prefs.style(c));
         ring.setCharging(true);
+        ring.setCompact(true);
         int pct = ChargingService.batteryPercent(c);
         ring.setPercent(Math.max(pct, 0));
 
@@ -44,10 +66,10 @@ public class OverlayController {
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.MATCH_PARENT,
-                type, flags, PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.CENTER;
+                D, D, type, flags, PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.LEFT;
+        lp.x = screenW / 2 - D / 2;                 // ring center at 50% of width
+        lp.y = (int) (screenH * 0.49f) - D / 2;     // ring center at ~49% of height
         if (Build.VERSION.SDK_INT >= 28)
             lp.layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
