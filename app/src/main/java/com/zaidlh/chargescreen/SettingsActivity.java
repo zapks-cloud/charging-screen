@@ -37,14 +37,8 @@ public class SettingsActivity extends Activity {
         col.addView(Ui.divider(this));
 
         col.addView(Ui.goldTitle(this, "سلوك الشحن ⚡"));
-        col.addView(makeSwitch("◈", "وضع التراكب - فوق حلقة الشحن الأصلية",
-                "يرسم النمط المختار فوق حلقة الشحن الخاصة بالهاتف مباشرة بدون فتح شاشة جديدة",
-                Prefs.overlayMode(this), (b, on) -> {
-                    Prefs.setOverlayMode(this, on);
-                    if (on && !OverlayController.canDraw(this)) askOverlayPermission();
-                }));
-        col.addView(makeSwitch("⚡", "فتح شاشة الشحن الكاملة (الوضع القديم)",
-                "يفتح شاشة مستقلة بملء الشاشة عند توصيل الكابل",
+        col.addView(makeSwitch("⚡", "شاشة الشحن عند توصيل الكابل",
+                "تعرض النمط المختار فوق شاشة القفل مكان حلقة الشحن الأصلية مع بقاء الخلفية والساعة ظاهرة",
                 Prefs.autoShow(this), (b, on) -> Prefs.setAutoShow(this, on)));
         col.addView(makeSwitch("🔒", "العرض فوق شاشة القفل",
                 "إظهار الأنيميشن فوق شاشة القفل عندما يسمح النظام",
@@ -54,7 +48,7 @@ public class SettingsActivity extends Activity {
                 Prefs.keepOn(this), (b, on) -> Prefs.setKeepOn(this, on)));
 
         col.addView(Ui.goldTitle(this, "عام ۩"));
-        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.2 - التحقق من وجود تحديث",
+        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.3 - التحقق من وجود تحديث",
                 v -> startActivity(new Intent(this, UpdateActivity.class))));
         col.addView(makeNavRow("ℹ", "الملاحظات",
                 "يمكنك من خلال هذا الخيار تخصيص تجربة الشحن حسب رغبتك", null));
@@ -71,16 +65,6 @@ public class SettingsActivity extends Activity {
 
         col.addView(Ui.footer(this));
         setContentView(scroll);
-    }
-
-    private void askOverlayPermission() {
-        try {
-            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    android.net.Uri.parse("package:" + getPackageName())));
-        } catch (Exception e) {
-            try { startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)); }
-            catch (Exception ignored) {}
-        }
     }
 
     private View makeSwitch(String icon, String label, String desc, boolean initial,

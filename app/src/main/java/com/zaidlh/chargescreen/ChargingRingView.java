@@ -103,8 +103,17 @@ public class ChargingRingView extends View {
     private float dp(float v) { return v * density; }
 
     private void drawBackground(Canvas c, int color) {
-        if (compact) c.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
-        else c.drawColor(color);
+        if (compact) {
+            // transparent everywhere, opaque black disc just behind the ring:
+            // covers the native ring area and gives the percentage a readable backing
+            c.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
+            float w = getWidth(), h = getHeight();
+            float R = Math.min(w, h) * 0.21f;
+            Paint disc = new Paint(Paint.ANTI_ALIAS_FLAG);
+            disc.setStyle(Paint.Style.FILL);
+            disc.setColor(Color.BLACK);
+            c.drawCircle(w / 2f, h * 0.49f, R * 1.52f, disc);
+        } else c.drawColor(color);
     }
 
     private float time() { return (SystemClock.uptimeMillis() - startMs) / 1000f; }
@@ -115,8 +124,8 @@ public class ChargingRingView extends View {
         if (w <= 0 || h <= 0) return;
         float t = time();
         float cx = w / 2f;
-        float cy = h / 2f;
-        float R = Math.min(w, h) * (compact ? 0.42f : 0.335f);
+        float cy = compact ? h * 0.49f : h / 2f;   // native lock-screen ring spot
+        float R = Math.min(w, h) * (compact ? 0.21f : 0.335f); // ring diameter ~42% of width
         switch (style) {
             case STYLE_NEON: drawNeon(canvas, w, h, cx, cy, R, t); break;
             case STYLE_WAVE: drawWave(canvas, w, h, cx, cy, R, t); break;
