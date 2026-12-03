@@ -48,7 +48,7 @@ public class SettingsActivity extends Activity {
                 Prefs.keepOn(this), (b, on) -> Prefs.setKeepOn(this, on)));
 
         col.addView(Ui.goldTitle(this, "عام ۩"));
-        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.3 - التحقق من وجود تحديث",
+        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.4 - التحقق من وجود تحديث",
                 v -> startActivity(new Intent(this, UpdateActivity.class))));
         col.addView(makeNavRow("ℹ", "الملاحظات",
                 "يمكنك من خلال هذا الخيار تخصيص تجربة الشحن حسب رغبتك", null));

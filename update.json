@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
-  "notes": "إصلاح: الأنيميشن أصبح يظهر فوق شاشة القفل مكان حلقة الشحن الأصلية مع بقاء الخلفية والساعة ظاهرة، ولم يعد يظهر على الشاشة الرئيسية. يختفي عند فصل الشاحن أو فتح الهاتف",
-  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.3/charging-screen-v1.3.apk"
+  "versionCode": 5,
+  "versionName": "1.4",
+  "notes": "إصلاح مظهر شاشة القفل: الحلقة الآن متمركزة تماماً داخل قرص أسود أكبر قليلاً من حلقة الهاتف الأصلية فقط، وكل الأنماط التسعة عشر مُصغّرة لتناسب القرص بدون قص",
+  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.4/charging-screen-v1.4.apk"
 }

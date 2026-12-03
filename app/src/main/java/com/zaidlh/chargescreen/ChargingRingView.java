@@ -103,17 +103,8 @@ public class ChargingRingView extends View {
     private float dp(float v) { return v * density; }
 
     private void drawBackground(Canvas c, int color) {
-        if (compact) {
-            // transparent everywhere, opaque black disc just behind the ring:
-            // covers the native ring area and gives the percentage a readable backing
-            c.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
-            float w = getWidth(), h = getHeight();
-            float R = Math.min(w, h) * 0.21f;
-            Paint disc = new Paint(Paint.ANTI_ALIAS_FLAG);
-            disc.setStyle(Paint.Style.FILL);
-            disc.setColor(Color.BLACK);
-            c.drawCircle(w / 2f, h * 0.49f, R * 1.52f, disc);
-        } else c.drawColor(color);
+        // compact: background is handled by onDraw (transparent + black disc)
+        if (!compact) c.drawColor(color);
     }
 
     private float time() { return (SystemClock.uptimeMillis() - startMs) / 1000f; }
@@ -123,9 +114,46 @@ public class ChargingRingView extends View {
         float w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
         float t = time();
-        float cx = w / 2f;
-        float cy = compact ? h * 0.49f : h / 2f;   // native lock-screen ring spot
-        float R = Math.min(w, h) * (compact ? 0.21f : 0.335f); // ring diameter ~42% of width
+        if (compact) {
+            // Lock-screen mode: transparent background; an opaque black disc only
+            // slightly larger than the native ring (~46% of width) at the native
+            // ring's spot; the whole style scaled to fit inside the disc, with a
+            // smooth fade into the disc edge so no effect is cut hard.
+            float cx = w / 2f;
+            float cy = h * 0.49f;
+            float ringR = Math.min(w, h) * 0.21f;   // ring diameter ~42% of width
+            float discR = ringR * 1.10f;            // disc diameter ~46% of width
+            canvas.drawColor(Color.TRANSPARENT, android.graphics.PorterDuff.Mode.CLEAR);
+            p.setShader(null);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Color.BLACK);
+            canvas.drawCircle(cx, cy, discR, p);
+            android.graphics.Path clip = new android.graphics.Path();
+            clip.addCircle(cx, cy, discR, android.graphics.Path.Direction.CW);
+            // virtual square sized per style so every style's main shape lands at
+            // ringR: sphere and hexagon compute their radius as 0.36*min(w,h)
+            // internally, all other styles use the R they are passed (0.335*min)
+            float factor = (style == STYLE_SPHERE || style == STYLE_HEXAGON) ? 0.36f : 0.335f;
+            float S = ringR / factor;
+            canvas.save();
+            canvas.clipPath(clip);
+            canvas.save();
+            canvas.translate(cx - S / 2f, cy - S / 2f);
+            drawStyle(canvas, S, S, S / 2f, S / 2f, S * 0.335f, t);
+            canvas.restore();
+            // fade only peripheral effects (beyond the main ring) into the disc edge
+            Paint fade = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fade.setShader(new android.graphics.RadialGradient(cx, cy, discR,
+                    new int[]{0x00000000, 0xFF000000}, new float[]{0.91f, 1.0f},
+                    android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(cx - discR, cy - discR, cx + discR, cy + discR, fade);
+            canvas.restore();
+            return;
+        }
+        drawStyle(canvas, w, h, w / 2f, h / 2f, Math.min(w, h) * 0.335f, t);
+    }
+
+    private void drawStyle(Canvas canvas, float w, float h, float cx, float cy, float R, float t) {
         switch (style) {
             case STYLE_NEON: drawNeon(canvas, w, h, cx, cy, R, t); break;
             case STYLE_WAVE: drawWave(canvas, w, h, cx, cy, R, t); break;
