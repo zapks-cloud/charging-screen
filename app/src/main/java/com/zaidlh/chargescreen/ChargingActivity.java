@@ -69,11 +69,43 @@ public class ChargingActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.TRANSPARENT);
+
+        // prefer the lock-screen wallpaper; the theme's windowShowWallpaper
+        // (home wallpaper) is the fallback when there is no separate lock one
+        try {
+            android.app.WallpaperManager wpm = android.app.WallpaperManager.getInstance(this);
+            android.graphics.drawable.Drawable lockWp = null;
+            if (Build.VERSION.SDK_INT >= 24) {
+                android.os.ParcelFileDescriptor pfd = null;
+                try {
+                    pfd = wpm.getWallpaperFile(android.app.WallpaperManager.FLAG_LOCK);
+                    if (pfd != null) {
+                        android.graphics.Bitmap bmp = android.graphics.BitmapFactory
+                                .decodeFileDescriptor(pfd.getFileDescriptor());
+                        if (bmp != null)
+                            lockWp = new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    try { if (pfd != null) pfd.close(); } catch (Exception ignored) {}
+                }
+            }
+            if (lockWp != null) {
+                android.widget.ImageView wpView = new android.widget.ImageView(this);
+                wpView.setImageDrawable(lockWp);
+                wpView.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                root.addView(wpView, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            }
+        } catch (Exception ignored) {}
+
         ring = new ChargingRingView(this);
         ring.setStyle(Prefs.style(this));
         ring.setCompact(true);
         ring.setCharging(true);
         root.addView(ring, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.addView(new LockOverlayView(this), new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
 

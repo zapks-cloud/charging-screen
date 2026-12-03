@@ -19,7 +19,7 @@ import android.widget.TextView;
 
 public class PermissionsActivity extends Activity {
     private float d;
-    private TextView notifStatus, batteryStatus;
+    private TextView notifStatus, notifAccessStatus, batteryStatus;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -47,6 +47,11 @@ public class PermissionsActivity extends Activity {
         col.addView(permRow("الإشعارات",
                 "ضروري لعرض شاشة الشحن فوق شاشة القفل عند توصيل الشاحن",
                 notifStatus, v -> askNotifications()));
+
+        notifAccessStatus = statusView();
+        col.addView(permRow("الإشعارات على شاشة الشحن",
+                "اختياري - لعرض الإشعارات الواردة أسفل شاشة الشحن مثل شاشة القفل",
+                notifAccessStatus, v -> askNotifAccess()));
 
         batteryStatus = statusView();
         col.addView(permRow("تجاوز توفير البطارية",
@@ -84,8 +89,14 @@ public class PermissionsActivity extends Activity {
         boolean notif = Build.VERSION.SDK_INT < 33
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
         setStatus(notifStatus, notif);
+        setStatus(notifAccessStatus, NotifCenter.accessEnabled(this));
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         setStatus(batteryStatus, pm.isIgnoringBatteryOptimizations(getPackageName()));
+    }
+
+    private void askNotifAccess() {
+        try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
+        catch (Exception ignored) {}
     }
 
     private void askNotifications() {

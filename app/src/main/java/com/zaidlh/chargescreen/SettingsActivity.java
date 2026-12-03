@@ -48,7 +48,14 @@ public class SettingsActivity extends Activity {
                 Prefs.keepOn(this), (b, on) -> Prefs.setKeepOn(this, on)));
 
         col.addView(Ui.goldTitle(this, "عام ۩"));
-        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.4 - التحقق من وجود تحديث",
+        col.addView(makeNavRow("🔔", "الإشعارات على شاشة الشحن",
+                NotifCenter.accessEnabled(this) ? "مفعّل - تظهر الإشعارات أسفل شاشة الشحن"
+                        : "غير مفعّل - المس للسماح بعرض الإشعارات على شاشة الشحن",
+                v -> {
+                    try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
+                    catch (Exception ignored) {}
+                }));
+        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.5 - التحقق من وجود تحديث",
                 v -> startActivity(new Intent(this, UpdateActivity.class))));
         col.addView(makeNavRow("ℹ", "الملاحظات",
                 "يمكنك من خلال هذا الخيار تخصيص تجربة الشحن حسب رغبتك", null));

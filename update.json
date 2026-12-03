@@ -1,6 +1,6 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "notes": "إصلاح مظهر شاشة القفل: الحلقة الآن متمركزة تماماً داخل قرص أسود أكبر قليلاً من حلقة الهاتف الأصلية فقط، وكل الأنماط التسعة عشر مُصغّرة لتناسب القرص بدون قص",
-  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.4/charging-screen-v1.4.apk"
+  "versionCode": 6,
+  "versionName": "1.5",
+  "notes": "شاشة الشحن الآن تعرض الساعة والتاريخ وأيقونة القفل مثل شاشة القفل الأصلية، مع خلفية شاشة القفل، والإشعارات الواردة كبطاقات في الأسفل (اختياري من الأذونات). الحلقة تبقى مكان حلقة الهاتف الأصلية",
+  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.5/charging-screen-v1.5.apk"
 }
