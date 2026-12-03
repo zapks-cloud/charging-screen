@@ -23,13 +23,16 @@ public class ChargingService extends Service {
         @Override public void onReceive(Context context, Intent intent) {
             String a = intent.getAction();
             if (Intent.ACTION_POWER_CONNECTED.equals(a)) {
+                if (Prefs.overlayMode(context)) OverlayController.show(context);
                 if (Prefs.autoShow(context)) showChargingScreen(context);
                 updateBgNotification(context);
             } else if (Intent.ACTION_POWER_DISCONNECTED.equals(a)) {
+                OverlayController.hide(context);
                 NotificationManager nm = (NotificationManager) context.getSystemService(NOTIFICATION_SERVICE);
                 nm.cancel(ID_FSI);
                 updateBgNotification(context);
             } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
+                if (isCharging(context) && Prefs.overlayMode(context)) OverlayController.show(context);
                 if (isCharging(context) && Prefs.autoShow(context)) showChargingScreen(context);
             }
         }

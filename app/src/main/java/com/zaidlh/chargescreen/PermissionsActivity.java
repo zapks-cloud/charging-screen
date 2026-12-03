@@ -19,7 +19,7 @@ import android.widget.TextView;
 
 public class PermissionsActivity extends Activity {
     private float d;
-    private TextView notifStatus, batteryStatus;
+    private TextView notifStatus, overlayStatus, batteryStatus;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -38,7 +38,7 @@ public class PermissionsActivity extends Activity {
         scroll.addView(col);
 
         col.addView(tv("الأذونات", Color.WHITE, 26));
-        TextView sub = tv("نحتاج هذين الإذنين لتظهر شاشة الشحن تلقائياً وتبقى تعمل", 0xFFA8CBBE, 14);
+        TextView sub = tv("نحتاج هذه الأذونات ليحل الأنيميشن محل أنيميشن النظام ويبقى يعمل", 0xFFA8CBBE, 14);
         LinearLayout.LayoutParams subLp = lp();
         subLp.bottomMargin = (int) (16 * d);
         col.addView(sub, subLp);
@@ -47,6 +47,11 @@ public class PermissionsActivity extends Activity {
         col.addView(permRow("الإشعارات",
                 "ضروري لعرض شاشة الشحن فوق شاشة القفل عند توصيل الشاحن",
                 notifStatus, v -> askNotifications()));
+
+        overlayStatus = statusView();
+        col.addView(permRow("العرض فوق التطبيقات",
+                "ضروري حتى يظهر الأنيميشن فوق أنيميشن الشحن الخاص بالهاتف",
+                overlayStatus, v -> askOverlay()));
 
         batteryStatus = statusView();
         col.addView(permRow("تجاوز توفير البطارية",
@@ -84,6 +89,7 @@ public class PermissionsActivity extends Activity {
         boolean notif = Build.VERSION.SDK_INT < 33
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
         setStatus(notifStatus, notif);
+        setStatus(overlayStatus, OverlayController.canDraw(this));
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         setStatus(batteryStatus, pm.isIgnoringBatteryOptimizations(getPackageName()));
     }
@@ -91,6 +97,16 @@ public class PermissionsActivity extends Activity {
     private void askNotifications() {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 9);
+        }
+    }
+
+    private void askOverlay() {
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)); }
+            catch (Exception ignored) {}
         }
     }
 
