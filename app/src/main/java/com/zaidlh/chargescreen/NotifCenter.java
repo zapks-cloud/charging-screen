@@ -75,7 +75,7 @@ public class NotifCenter {
                         android.app.NotificationChannel ch = ranking.getChannel();
                         if (ch != null) {
                             int ov = ch.getLockscreenVisibility();
-                            if (ov != Notification.VISIBILITY_NO_OVERRIDE) vis = ov;
+                            if (ov != -1000) vis = ov;
                         }
                     }
                 } catch (Exception ignored) {}
