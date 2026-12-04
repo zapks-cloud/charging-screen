@@ -45,12 +45,41 @@ public class NotifCenter {
     static synchronized void refresh(android.service.notification.NotificationListenerService svc) {
         List<Entry> out = new ArrayList<>();
         try {
+            // Mirror the system lock screen's redaction rules exactly:
+            // 1. "Don't show notifications at all" on the lock screen -> no cards.
+            android.content.ContentResolver cr = svc.getContentResolver();
+            boolean showOnLock = Settings.Secure.getInt(cr, "lock_screen_show_notifications", 1) == 1;
+            if (!showOnLock) {
+                entries = out;
+                fire();
+                return;
+            }
+            // 2. "Hide sensitive content": notifications whose effective lock-screen
+            //    visibility is PRIVATE get redacted; SECRET never show at all.
+            boolean allowPrivate = Settings.Secure.getInt(cr, "lock_screen_allow_private_notifications", 1) == 1;
+            android.app.KeyguardManager km = (android.app.KeyguardManager) svc.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km != null && !km.isDeviceSecure()) allowPrivate = true; // no secure lock: system shows all
+            android.service.notification.NotificationListenerService.Ranking ranking =
+                    new android.service.notification.NotificationListenerService.Ranking();
             PackageManager pm = svc.getPackageManager();
             for (StatusBarNotification sbn : svc.getActiveNotifications()) {
                 if (sbn.getPackageName().equals(svc.getPackageName())) continue;
                 Notification n = sbn.getNotification();
                 if (n == null) continue;
                 if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) continue;
+                // 3. Effective visibility: the user's per-app/per-channel lock-screen
+                //    override wins over the posting app's flag.
+                int vis = n.visibility;
+                try {
+                    if (svc.getCurrentRanking().getRanking(sbn.getKey(), ranking)) {
+                        android.app.NotificationChannel ch = ranking.getChannel();
+                        if (ch != null) {
+                            int ov = ch.getLockscreenVisibility();
+                            if (ov != Notification.VISIBILITY_NO_OVERRIDE) vis = ov;
+                        }
+                    }
+                } catch (Exception ignored) {}
+                if (vis == Notification.VISIBILITY_SECRET) continue; // never on lock screen
                 String pkg = sbn.getPackageName();
                 String app;
                 Drawable icon;
@@ -65,8 +94,8 @@ public class NotifCenter {
                 en.app = app;
                 en.icon = icon;
                 en.time = sbn.getPostTime();
-                boolean priv = n.visibility != Notification.VISIBILITY_PUBLIC;
-                if (priv) {
+                boolean redact = vis == Notification.VISIBILITY_PRIVATE && !allowPrivate;
+                if (redact) {
                     en.title = app;
                     en.text = "محتوى مخفي";
                 } else {

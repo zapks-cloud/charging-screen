@@ -55,7 +55,7 @@ public class SettingsActivity extends Activity {
                     try { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
                     catch (Exception ignored) {}
                 }));
-        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.5 - التحقق من وجود تحديث",
+        col.addView(makeNavRow("⟳", "التحديثات", "الإصدار الحالي 1.6 - التحقق من وجود تحديث",
                 v -> startActivity(new Intent(this, UpdateActivity.class))));
         col.addView(makeNavRow("ℹ", "الملاحظات",
                 "يمكنك من خلال هذا الخيار تخصيص تجربة الشحن حسب رغبتك", null));

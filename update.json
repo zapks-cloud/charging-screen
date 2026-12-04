@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "notes": "شاشة الشحن الآن تعرض الساعة والتاريخ وأيقونة القفل مثل شاشة القفل الأصلية، مع خلفية شاشة القفل، والإشعارات الواردة كبطاقات في الأسفل (اختياري من الأذونات). الحلقة تبقى مكان حلقة الهاتف الأصلية",
-  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.5/charging-screen-v1.5.apk"
+  "versionCode": 7,
+  "versionName": "1.6",
+  "notes": "خصوصية الإشعارات: شاشة الشحن الآن تحترم نفس إعدادات شاشة القفل تماماً - إخفاء المحتوى الحساس حسب إعدادات الهاتف، واحترام إعدادات كل تطبيق، وعدم عرض الإشعارات السرية أبداً",
+  "apk": "https://github.com/zapks-cloud/charging-screen/releases/download/v1.6/charging-screen-v1.6.apk"
 }
